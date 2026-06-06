@@ -15,10 +15,7 @@ from typing import Any
 import httpx
 from bs4 import BeautifulSoup
 
-LIVE_ODDS_URL = (
-    "https://www.horseracingnation.com/news/"
-    "Preakness_betting_odds_Great_White_among_favorites_early_123"
-)
+LIVE_ODDS_URL = "https://www.nyrabets.com/race?raceId=102100347"
 
 _FRACTIONAL_ODDS = re.compile(r"^\s*(\d+)\s*[-/]\s*(\d+)\s*$")
 
@@ -40,7 +37,12 @@ def normalize_horse_name(name: str) -> str:
 
 def parse_fractional_odds(s: str) -> tuple[int, int] | None:
     """Parse '5/1' or '5-1' -> (5, 1). Returns None if invalid."""
-    m = _FRACTIONAL_ODDS.match(s.strip())
+    s_upper = s.strip().upper()
+    if s_upper in ("EVEN", "EVS", "E", "1/1"):
+        return (1, 1)
+    if s_upper.isdigit():
+        return (int(s_upper), 1)
+    m = _FRACTIONAL_ODDS.match(s_upper)
     if not m:
         return None
     a, b = int(m.group(1)), int(m.group(2))
@@ -268,8 +270,54 @@ class LiveOddsResult:
 async def fetch_and_parse_preakness_odds(*, timeout_s: float = 25.0) -> LiveOddsResult:
     from datetime import datetime, timezone
 
-    html = await fetch_live_odds_html(timeout_s=timeout_s)
-    horses = parse_preakness_entries_from_html(html)
+    horses = []
+    async with httpx.AsyncClient(
+        headers=_DEFAULT_HEADERS,
+        follow_redirects=True,
+        timeout=httpx.Timeout(timeout_s),
+    ) as client:
+        for saddle in range(1, 13):
+            url = f"https://www.nyra.com/saratoga/rdl/ribbon/2026-06-06/13/{saddle}/"
+            try:
+                r = await client.get(url)
+                if r.status_code == 200 and r.text.strip():
+                    soup = BeautifulSoup(r.text, "html.parser")
+                    name_div = soup.find(class_="text-white font-semibold text-sm leading-none pt-1")
+                    if not name_div:
+                        name_div = soup.find(class_=lambda x: x and "name" in x.lower())
+                    if name_div:
+                        name = name_div.text.strip()
+                        odds_divs = soup.find_all(class_=lambda x: x and "text-white text-xs" in x.lower())
+                        odds_str = "N/A"
+                        for d in odds_divs:
+                            title = d.get("title", "")
+                            if "current" in title.lower():
+                                odds_str = d.text.strip()
+                                break
+                        if odds_str == "N/A" and len(odds_divs) > 0:
+                            odds_str = odds_divs[0].text.strip()
+                            
+                        frac = parse_fractional_odds(odds_str)
+                        if frac:
+                            p = implied_win_probability(frac)
+                        else:
+                            p = 0.0
+                        
+                        slug = "-".join(name.lower().split())
+                        profile_url = f"https://www.nyra.com/belmont-stakes/racing/belmont-stakes-contenders/{slug}"
+                        
+                        horses.append({
+                            "program_number": saddle,
+                            "horse_name": name,
+                            "horse_name_normalized": normalize_horse_name(name),
+                            "odds_str": odds_str,
+                            "implied_probability": round(p, 6),
+                            "profile_url": profile_url
+                        })
+            except Exception as e:
+                pass
+                
+    add_market_strength(horses)
     ts = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     return LiveOddsResult(fetched_at_iso=ts, source_url=LIVE_ODDS_URL, horses=horses)
 
@@ -277,8 +325,54 @@ async def fetch_and_parse_preakness_odds(*, timeout_s: float = 25.0) -> LiveOdds
 def fetch_and_parse_preakness_odds_sync(*, timeout_s: float = 25.0) -> LiveOddsResult:
     from datetime import datetime, timezone
 
-    html = fetch_live_odds_html_sync(timeout_s=timeout_s)
-    horses = parse_preakness_entries_from_html(html)
+    horses = []
+    with httpx.Client(
+        headers=_DEFAULT_HEADERS,
+        follow_redirects=True,
+        timeout=timeout_s,
+    ) as client:
+        for saddle in range(1, 13):
+            url = f"https://www.nyra.com/saratoga/rdl/ribbon/2026-06-06/13/{saddle}/"
+            try:
+                r = client.get(url)
+                if r.status_code == 200 and r.text.strip():
+                    soup = BeautifulSoup(r.text, "html.parser")
+                    name_div = soup.find(class_="text-white font-semibold text-sm leading-none pt-1")
+                    if not name_div:
+                        name_div = soup.find(class_=lambda x: x and "name" in x.lower())
+                    if name_div:
+                        name = name_div.text.strip()
+                        odds_divs = soup.find_all(class_=lambda x: x and "text-white text-xs" in x.lower())
+                        odds_str = "N/A"
+                        for d in odds_divs:
+                            title = d.get("title", "")
+                            if "current" in title.lower():
+                                odds_str = d.text.strip()
+                                break
+                        if odds_str == "N/A" and len(odds_divs) > 0:
+                            odds_str = odds_divs[0].text.strip()
+                            
+                        frac = parse_fractional_odds(odds_str)
+                        if frac:
+                            p = implied_win_probability(frac)
+                        else:
+                            p = 0.0
+                        
+                        slug = "-".join(name.lower().split())
+                        profile_url = f"https://www.nyra.com/belmont-stakes/racing/belmont-stakes-contenders/{slug}"
+                        
+                        horses.append({
+                            "program_number": saddle,
+                            "horse_name": name,
+                            "horse_name_normalized": normalize_horse_name(name),
+                            "odds_str": odds_str,
+                            "implied_probability": round(p, 6),
+                            "profile_url": profile_url
+                        })
+            except Exception as e:
+                pass
+                
+    add_market_strength(horses)
     ts = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     return LiveOddsResult(fetched_at_iso=ts, source_url=LIVE_ODDS_URL, horses=horses)
 

@@ -108,7 +108,7 @@ async def _lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Preakness Stakes live odds", version="0.1.0", lifespan=_lifespan)
+    app = FastAPI(title="Belmont Stakes live odds", version="0.1.0", lifespan=_lifespan)
 
     @app.get("/api/health")
     async def health() -> dict[str, str]:

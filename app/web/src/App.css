@@ -1,22 +1,33 @@
 :root {
-  /* Preakness 151 — forest green + cream + gold (preakness.com) */
-  --preakness-green: #004225;
-  --preakness-green-mid: #0a5234;
-  --preakness-green-deep: #00331c;
-  --preakness-cream: #fdf5e6;
-  --preakness-cream-dark: #f0e6d4;
-  --preakness-accent: var(--preakness-green);
-  --preakness-accent-hover: #0a5234;
-  --gold: #c5b358;
-  --gold-soft: #d9c878;
-  --gold-dim: rgba(197, 179, 88, 0.22);
-  --gold-dim-strong: rgba(197, 179, 88, 0.4);
+  /* Belmont Stakes theme — forest green + cream + gold */
+  --belmont-green: #007647;
+  --belmont-green-mid: #006039;
+  --belmont-green-deep: #004629;
+  --belmont-cream: #f7f5f0;
+  --belmont-cream-dark: #ebe7df;
+  --belmont-gold: #8A7446;
+  --belmont-gold-soft: #a89467;
+  --belmont-gold-dim: rgba(138, 116, 70, 0.12);
+  --belmont-gold-dim-strong: rgba(138, 116, 70, 0.35);
 
-  --bg: var(--preakness-cream);
-  --surface: #fffefb;
-  --border: #d4cbb8;
-  --text: #0a2e1c;
-  --muted: #3d5347;
+  /* Map aliases for existing CSS selectors */
+  --preakness-green: var(--belmont-green);
+  --preakness-green-mid: var(--belmont-green-mid);
+  --preakness-green-deep: var(--belmont-green-deep);
+  --preakness-cream: var(--belmont-cream);
+  --preakness-cream-dark: var(--belmont-cream-dark);
+  --preakness-accent: var(--belmont-green);
+  --preakness-accent-hover: var(--belmont-green-mid);
+  --gold: var(--belmont-gold);
+  --gold-soft: var(--belmont-gold-soft);
+  --gold-dim: var(--belmont-gold-dim);
+  --gold-dim-strong: var(--belmont-gold-dim-strong);
+
+  --bg: var(--belmont-cream);
+  --surface: #ffffff;
+  --border: #dcdce4;
+  --text: #18181b;
+  --muted: #52525b;
 
   --accent: var(--gold);
   --accent-dim: var(--gold-dim);
@@ -30,7 +41,7 @@
   --tag-longshot: #7a5c00;
   --tag-longshot-bg: rgba(212, 160, 23, 0.15);
 
-  font-family: "Instrument Sans", system-ui, sans-serif;
+  font-family: "Montserrat", system-ui, sans-serif;
   color: var(--text);
   background: var(--bg);
   line-height: 1.45;
@@ -261,11 +272,12 @@ body {
 }
 
 h1 {
-  font-family: "Libre Baskerville", Georgia, "Times New Roman", serif;
-  font-size: clamp(1.65rem, 4vw, 2.25rem);
-  font-weight: 700;
-  margin: 0 0 0.75rem;
-  letter-spacing: -0.02em;
+  font-family: "Big Shoulders Display", system-ui, sans-serif;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 800;
+  margin: 0 0 0.5rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   color: var(--text);
 }
 
@@ -838,10 +850,12 @@ h1 {
 }
 
 .card h2 {
-  font-family: "Libre Baskerville", Georgia, "Times New Roman", serif;
-  margin: 0 0 0.65rem;
-  font-size: 1.2rem;
-  font-weight: 700;
+  font-family: "Big Shoulders Display", system-ui, sans-serif;
+  margin: 0 0 0.5rem;
+  font-size: 1.45rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   color: var(--text);
 }
 
@@ -1132,10 +1146,12 @@ h1 {
 
 .def-subhead {
   margin: 1rem 0 0.35rem;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 1.15rem;
+  font-weight: 800;
   color: var(--preakness-green);
-  font-family: "Libre Baskerville", Georgia, serif;
+  font-family: "Big Shoulders Display", system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .glossary--weights dt {

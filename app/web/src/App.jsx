@@ -9,7 +9,7 @@ import { DefinitionsTab } from "./Definitions.jsx";
 import { GlossaryTerm } from "./GlossaryTerm.jsx";
 import { HorseLink } from "./HorseLink.jsx";
 import { exoticScenarioFromJsonMeta } from "./exoticScenarios.js";
-import { normalizeHorseName } from "./preaknessHorseUrls.js";
+import { normalizeHorseName } from "./belmontHorseUrls.js";
 import {
   CORE_STRATEGY_TARGETS,
   LONGSHOT_STRATEGY_TARGETS,
@@ -476,7 +476,7 @@ export default function App() {
     return (
       <div className="shell">
         <header className="hero">
-          <h1>Preakness Stakes prediction explorer</h1>
+          <h1>Belmont Stakes prediction explorer</h1>
         </header>
         <div className="card error">
           <strong>Could not load JSON.</strong> Run{" "}
@@ -504,10 +504,10 @@ export default function App() {
   return (
     <div className="shell">
       <header className="hero">
-        <p className="eyebrow">Preakness 151 · Laurel Park · May 16, 2026</p>
-        <h1>Preakness Stakes prediction explorer</h1>
+        <p className="eyebrow">Belmont Stakes 158 · Saratoga Race Course · June 6, 2026</p>
+        <h1>Belmont Stakes prediction explorer</h1>
         <p className="lede">
-          Predictions for the Preakness Stakes using blended modeling strategies.
+          Predictions for the Belmont Stakes using blended modeling strategies.
         </p>
         <div className="blend-panel">
           <p className="blend-formula mono" aria-live="polite">

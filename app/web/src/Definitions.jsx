@@ -68,7 +68,7 @@ export function DefinitionsTab({ blendWeights, longshotBlendWeights }) {
           single scale. Under the hood it mixes three ideas: how likely the horse is to finish
           in the Top 3, how likely in the Top 5, and how strongly the finish-position models
           like the horse. This is a <em>rough</em> ranking tool—not a precise “chance to win
-          the Preakness” number.
+          the Belmont Stakes” number.
         </p>
         <p>
           Those three pieces are blended using fixed <strong>weights</strong> (by default: half
@@ -221,17 +221,16 @@ export function DefinitionsTab({ blendWeights, longshotBlendWeights }) {
       <section className="card def-card" id="def-live-odds-col">
         <h2>Live odds</h2>
         <p>
-          Pool-style <strong>fractional odds</strong> (for example 5/1) for the Preakness field,
-          matched to each horse by name. The app refreshes them from Horse Racing Nation’s
-          Preakness odds page:{" "}
+          Pool-style <strong>fractional odds</strong> (for example 5/1) for the Belmont Stakes field,
+          matched to each horse by name. The app refreshes them from the official NYRA/Saratoga live odds feed:{" "}
           <a
-            href="https://www.horseracingnation.com/news/Preakness_betting_odds_Great_White_among_favorites_early_123"
+            href="https://www.nyrabets.com/race?raceId=102100347"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Preakness 2026: updated win odds from Laurel Park
+            Belmont Stakes 2026: Live Odds
           </a>
-          . That page publishes a field table with current win odds (not a live tote feed).
+          . The backend polls the Saratoga RDL HTMX ribbon endpoints for each runner.
         </p>
         <p>
           Sorting the <strong>Live odds</strong> column uses the{" "}
