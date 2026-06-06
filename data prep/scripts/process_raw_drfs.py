@@ -64,6 +64,7 @@ def _repo_root() -> Path:
 
 
 DEFAULT_PREDICTION_DRF_DERBY = "CDX0502-2026.DRF"
+DEFAULT_PREDICTION_DRF_BELMONT = "2026/BMT0606-2026.DRF"
 
 
 def _resolve_prediction_drf(raw_dir: Path, prediction_drf: str) -> Path | None:
@@ -317,7 +318,12 @@ def main(argv: list[str] | None = None) -> int:
 
     stakes: Stakes = args.stakes
     if args.prediction_drf is None:
-        prediction_name = DEFAULT_PREDICTION_DRF_DERBY.strip() if stakes == "derby" else ""
+        if stakes == "derby":
+            prediction_name = DEFAULT_PREDICTION_DRF_DERBY.strip()
+        elif stakes == "belmont":
+            prediction_name = DEFAULT_PREDICTION_DRF_BELMONT.strip()
+        else:
+            prediction_name = ""
     else:
         prediction_name = args.prediction_drf.strip()
 

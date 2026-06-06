@@ -1,34 +1,34 @@
 {
   "target": "target_ml_rank_minus_finish",
-  "blend_model_id": "6a089ccb11b336943123def8",
+  "blend_model_id": "6a2452dd6c191ed1e7150706",
   "blend_model_label": "Average Blend (top 5 CV)",
   "blend_model_type": "AVG Blender",
-  "prediction_path": "/Users/colbymiller/Documents/Jess Projects/Preakness/preakness26/data prep/data/predictions/predictions_target_ml_rank_minus_finish.csv",
+  "prediction_path": "/Users/jlin/Documents/Belmont 2026/data prep/data/predictions/predictions_target_ml_rank_minus_finish.csv",
   "child_models": [
     {
-      "model_id": "6a08964fd1d713ecdcd3a1aa",
-      "model_label": "eXtreme Gradient Boosted Trees Regressor (learning rate =0.01)",
-      "cv_score": 2.0185959999999996
+      "model_id": "6a244f5c6e2f6a1350f9f8fe",
+      "model_label": "eXtreme Gradient Boosted Trees Regressor with Early Stopping - Forest (10x)",
+      "cv_score": 2.5399979999999998
     },
     {
-      "model_id": "6a0896dfb57abbf4555c4df8",
-      "model_label": "eXtreme Gradient Boosted Trees Regressor (learning rate =0.01)",
-      "cv_score": 2.051328
+      "model_id": "6a244f91f4828bf771ff9d29",
+      "model_label": "eXtreme Gradient Boosted Trees Regressor with Early Stopping - Forest (10x)",
+      "cv_score": 2.5525539999999998
     },
     {
-      "model_id": "6a08797419fcb6e9f11acc37",
-      "model_label": "eXtreme Gradient Boosted Trees Regressor (learning rate =0.01)",
-      "cv_score": 2.082234
+      "model_id": "6a244f0a7449f5231f240c35",
+      "model_label": "eXtreme Gradient Boosted Trees Regressor with Early Stopping - Forest (10x)",
+      "cv_score": 2.5957820000000003
     },
     {
-      "model_id": "6a089576a2f651ca3ef2e890",
-      "model_label": "eXtreme Gradient Boosted Trees Regressor (learning rate =0.01)",
-      "cv_score": 2.100984
+      "model_id": "6a2448846cafc44674a1a2ac",
+      "model_label": "eXtreme Gradient Boosted Trees Regressor with Early Stopping - Forest (10x)",
+      "cv_score": 2.6105240000000003
     },
     {
-      "model_id": "6a08797219fcb6e9f11acbf3",
-      "model_label": "RandomForest Regressor",
-      "cv_score": 2.1076159999999997
+      "model_id": "6a2448846cafc44674a1a2b2",
+      "model_label": "eXtreme Gradient Boosted Trees Regressor with Early Stopping",
+      "cv_score": 2.6170479999999996
     }
   ]
 }
