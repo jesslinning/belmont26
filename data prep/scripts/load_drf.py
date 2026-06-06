@@ -145,6 +145,11 @@ __all__ = [
     "select_preakness_training_stakes",
     "PIMLICO_TRACK_CODE",
     "BRISNET_PREAKNESS_STAKES_PRODUCT_TRACK",
+    "normalize_belmont_track_codes",
+    "select_belmont_stakes",
+    "select_woody_stephens_stakes",
+    "select_easy_goer_stakes",
+    "select_belmont_training_stakes",
 ]
 
 
@@ -368,6 +373,136 @@ def select_preakness_training_stakes(
     if out.empty:
         raise ValueError(f"No Preakness-week training stake rows for track {track_code!r}.")
     return out
+
+
+def normalize_belmont_track_codes(df: pd.DataFrame) -> pd.DataFrame:
+    """Map stakes-product ``BMT`` to ``SAR`` (for 2024, 2025, 2026) or ``BEL`` (for other years)."""
+    if "track" not in df.columns or "date" not in df.columns:
+        return df
+    out = df.copy()
+    bmt = out["track"].astype(str).str.strip() == "BMT"
+    if bmt.any():
+        dates = pd.to_datetime(out.loc[bmt, "date"], errors="coerce")
+        is_sar_year = dates.dt.year.isin({2024, 2025, 2026})
+        out.loc[bmt & is_sar_year, "track"] = "SAR"
+        out.loc[bmt & ~is_sar_year, "track"] = "BEL"
+    return out
+
+
+def select_belmont_stakes(
+    df: pd.DataFrame,
+    *,
+    require_unique_race: bool = True,
+) -> pd.DataFrame:
+    """Return rows for the Belmont Stakes from a loaded DRF frame.
+
+    Filters to ``todays_race_classification`` containing ``Belmont`` (e.g. ``Belmont-G1``).
+    """
+    need = ("track", "todays_race_classification", "race")
+    missing = [c for c in need if c not in df.columns]
+    if missing:
+        raise KeyError(f"DataFrame missing required columns: {missing}")
+
+    track_mask = df["track"].str.strip().isin({"BEL", "SAR", "BMT"})
+    belmont_mask = df["todays_race_classification"].str.contains("Belmont", na=False)
+    out = df.loc[track_mask & belmont_mask].copy()
+
+    if not require_unique_race:
+        return out
+
+    n = out["race"].nunique()
+    if n == 0:
+        raise ValueError(
+            "No Belmont Stakes (Belmont classification) rows found."
+        )
+    if n > 1:
+        raise ValueError(
+            "Expected a single Belmont Stakes race number in this file; found "
+            f"{n}: {sorted(out['race'].dropna().unique().tolist())!r}"
+        )
+    return out
+
+
+def select_woody_stephens_stakes(
+    df: pd.DataFrame,
+    *,
+    require_unique_race: bool = True,
+) -> pd.DataFrame:
+    """Return rows for the Woody Stephens Stakes from a loaded DRF frame.
+
+    Filters to ``todays_race_classification`` containing ``WStphn`` (e.g. ``WStphn-G1``).
+    """
+    need = ("track", "todays_race_classification", "race")
+    missing = [c for c in need if c not in df.columns]
+    if missing:
+        raise KeyError(f"DataFrame missing required columns: {missing}")
+
+    track_mask = df["track"].str.strip().isin({"BEL", "SAR", "BMT"})
+    ws_mask = df["todays_race_classification"].str.contains("WStphn", na=False)
+    out = df.loc[track_mask & ws_mask].copy()
+
+    if not require_unique_race:
+        return out
+
+    n = out["race"].nunique()
+    if n == 0:
+        raise ValueError(
+            "No Woody Stephens Stakes (WStphn classification) rows found."
+        )
+    if n > 1:
+        raise ValueError(
+            "Expected a single Woody Stephens Stakes race number in this file; found "
+            f"{n}: {sorted(out['race'].dropna().unique().tolist())!r}"
+        )
+    return out
+
+
+def select_easy_goer_stakes(
+    df: pd.DataFrame,
+    *,
+    require_unique_race: bool = True,
+) -> pd.DataFrame:
+    """Return rows for the Easy Goer Stakes from a loaded DRF frame.
+
+    Filters to ``todays_race_classification`` containing ``EasyGoer`` (e.g. ``EasyGoerL150k``).
+    """
+    need = ("track", "todays_race_classification", "race")
+    missing = [c for c in need if c not in df.columns]
+    if missing:
+        raise KeyError(f"DataFrame missing required columns: {missing}")
+
+    track_mask = df["track"].str.strip().isin({"BEL", "SAR", "BMT"})
+    eg_mask = df["todays_race_classification"].str.contains("EasyGoer", na=False)
+    out = df.loc[track_mask & eg_mask].copy()
+
+    if not require_unique_race:
+        return out
+
+    n = out["race"].nunique()
+    if n == 0:
+        raise ValueError(
+            "No Easy Goer Stakes (EasyGoer classification) rows found."
+        )
+    if n > 1:
+        raise ValueError(
+            "Expected a single Easy Goer Stakes race number in this file; found "
+            f"{n}: {sorted(out['race'].dropna().unique().tolist())!r}"
+        )
+    return out
+
+
+def select_belmont_training_stakes(df: pd.DataFrame) -> pd.DataFrame:
+    """Belmont Stakes, Woody Stephens Stakes, and Easy Goer Stakes rows."""
+    bel = select_belmont_stakes(df, require_unique_race=False)
+    ws = select_woody_stephens_stakes(df, require_unique_race=False)
+    eg = select_easy_goer_stakes(df, require_unique_race=False)
+    parts = [bel, ws, eg]
+    out = pd.concat(parts, ignore_index=True)
+    if out.empty:
+        raise ValueError("No Belmont-week training stake rows found.")
+    return out
+
+
 
 
 _AMERICAN_ODDS_RE = re.compile(r"^\s*([+-])\s*(\d+(?:\.\d+)?)\s*$")

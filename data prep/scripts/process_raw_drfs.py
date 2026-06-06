@@ -44,15 +44,19 @@ from load_drf import (
     add_field_relative_features,
     load_drf,
     normalize_pimlico_track_codes,
+    normalize_belmont_track_codes,
     past_performances_long,
     select_kentucky_derby,
     select_preakness_stakes,
     select_preakness_training_stakes,
+    select_belmont_stakes,
+    select_belmont_training_stakes,
 )
 from pim_results import merge_official_pim_results
+from bel_results import merge_official_bel_results
 from stakes_targets import add_stakes_extras_targets
 
-Stakes = Literal["derby", "preakness"]
+Stakes = Literal["derby", "preakness", "belmont"]
 
 
 def _repo_root() -> Path:
@@ -131,15 +135,22 @@ def combine_raw_drfs(
 
     chunks: list[pd.DataFrame] = []
     for p in paths:
-        chunks.append(load_drf(p).assign(**{source_column: p.name}))
+        df = load_drf(p)
+        if stakes == "preakness":
+            df = normalize_pimlico_track_codes(df)
+        elif stakes == "belmont":
+            df = normalize_belmont_track_codes(df)
+        chunks.append(df.assign(**{source_column: p.name}))
 
     combined = pd.concat(chunks, ignore_index=True)
 
     if stake_only:
         if stakes == "derby":
             combined = select_kentucky_derby(combined, require_unique_race=False)
-        else:
+        elif stakes == "preakness":
             combined = select_preakness_training_stakes(combined)
+        elif stakes == "belmont":
+            combined = select_belmont_training_stakes(combined)
 
     root = _repo_root()
     if stakes == "derby":
@@ -161,7 +172,10 @@ def combine_raw_drfs(
                 file=sys.stderr,
             )
         else:
-            combined = merge_official_pim_results(combined, res_dir, warn_unmatched_sir_barton=False)
+            if stakes == "preakness":
+                combined = merge_official_pim_results(combined, res_dir, warn_unmatched_sir_barton=False)
+            elif stakes == "belmont":
+                combined = merge_official_bel_results(combined, res_dir, warn_unmatched_woody=False, warn_unmatched_easy_goer=False)
 
     if "official_finish_position" in combined.columns:
         combined = finalize_derby_training_columns(combined)
@@ -185,7 +199,7 @@ def export_predictions_drf(
     processed_dir: Path,
     prediction_drf_name: str,
     *,
-    stakes: Stakes = "preakness",
+    stakes: Stakes = "belmont",
     source_column: str = "_source_drf",
     stake_only: bool = True,
 ) -> tuple[Path | None, Path | None]:
@@ -194,12 +208,20 @@ def export_predictions_drf(
     if pred_path is None:
         return None, None
 
-    df = normalize_pimlico_track_codes(load_drf(pred_path)).assign(**{source_column: pred_path.name})
+    df = load_drf(pred_path)
+    if stakes == "preakness":
+        df = normalize_pimlico_track_codes(df)
+    elif stakes == "belmont":
+        df = normalize_belmont_track_codes(df)
+    df = df.assign(**{source_column: pred_path.name})
+
     if stake_only:
         if stakes == "derby":
             df = select_kentucky_derby(df, require_unique_race=False)
-        else:
+        elif stakes == "preakness":
             df = select_preakness_stakes(df, require_unique_race=False)
+        elif stakes == "belmont":
+            df = select_belmont_stakes(df, require_unique_race=False)
     df["year"] = pd.to_datetime(df["date"], errors="coerce").dt.year
 
     df = add_field_relative_features(df)
@@ -219,9 +241,17 @@ def _print_training_summary(df: pd.DataFrame) -> None:
         is_prk = cls.str.contains("Preaknes", na=False)
         is_sb = cls.str.contains("SirBarton", na=False)
         is_g1 = cls.str.contains("UAEPrsCp", na=False)
-        print(f"  Preakness rows: {int(is_prk.sum())}")
-        print(f"  Sir Barton rows: {int(is_sb.sum())}")
-        print(f"  G1 dirt (UAEPrsCp) rows: {int(is_g1.sum())}")
+        is_bel = cls.str.contains("Belmont", na=False)
+        is_ws = cls.str.contains("WStphn", na=False)
+        is_eg = cls.str.contains("EasyGoer", na=False)
+        if is_prk.any() or is_sb.any():
+            print(f"  Preakness rows: {int(is_prk.sum())}")
+            print(f"  Sir Barton rows: {int(is_sb.sum())}")
+            print(f"  G1 dirt (UAEPrsCp) rows: {int(is_g1.sum())}")
+        if is_bel.any() or is_ws.any() or is_eg.any():
+            print(f"  Belmont Stakes rows: {int(is_bel.sum())}")
+            print(f"  Woody Stephens rows: {int(is_ws.sum())}")
+            print(f"  Easy Goer rows: {int(is_eg.sum())}")
     print(f"Total training rows: {len(df)}")
 
 
@@ -230,9 +260,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--stakes",
-        choices=("derby", "preakness"),
-        default="preakness",
-        help="Which stake(s) to filter and merge (default: preakness = Preakness + Sir Barton)",
+        choices=("derby", "preakness", "belmont"),
+        default="belmont",
+        help="Which stake(s) to filter and merge (default: belmont = Belmont + Woody Stephens + Easy Goer)",
     )
     parser.add_argument(
         "--raw-dir",
